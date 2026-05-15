@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>學習證書</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Arial";
+  background:#f1f7ff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+/* 證書外框 */
+.certificate{
+  width:600px;
+  height:400px;
+  background:white;
+  border:10px solid #4a90e2;
+  box-shadow:0 0 15px rgba(0,0,0,0.2);
+  text-align:center;
+  padding:30px;
+  position:relative;
+}
+
+/* 標題 */
+h1{
+  color:#2c3e50;
+}
+
+/* 姓名 */
+.name{
+  font-size:28px;
+  margin-top:20px;
+  font-weight:bold;
+  color:#1f4e79;
+}
+
+/* 輸入區 */
+.inputBox{
+  margin-top:20px;
+}
+
+/* 按鈕 */
+button{
+  margin-top:20px;
+  padding:10px 15px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+/* 列印時隱藏輸入與按鈕 */
+@media print{
+  .inputBox, button{
+    display:none;
+  }
+  body{
+    background:white;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="certificate">
+  
+  <h1>🎓 SDGs 性別平權小達人</h1>
+
+  <p>學習證書</p>
+
+  <!-- 顯示姓名 -->
+  <div class="name" id="nameDisplay">（請輸入姓名）</div>
+
+  <!-- 輸入姓名 -->
+  <div class="inputBox">
+    <input type="text" id="nameInput" placeholder="輸入你的姓名">
+  </div>
+
+  <!-- 下載 / 列印 -->
+  <button onclick="generateCertificate()">下載證書</button>
+
+</div>
+
+<script>
+function generateCertificate(){
+  const name = document.getElementById("nameInput").value;
+
+  if(name.trim() === ""){
+    alert("請輸入姓名！");
+    return;
+  }
+
+  // 更新證書姓名
+  document.getElementById("nameDisplay").innerText = name;
+
+  // 延遲確保畫面更新後再列印
+  setTimeout(()=>{
+    window.print();
+  }, 300);
+}
+</script>
+
+</body>
+</html>
