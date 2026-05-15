@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SDGs 性別平權</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #e9f5e9;
+}
+
+/* 標題 */
+.title {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* 分數 */
+.score {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 18px;
+}
+
+/* 地圖 */
+.map {
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(#b7e4c7, #95d5b2);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 20px;
+  padding-top: 60px;
+}
+
+/* 茅草屋 */
+.hut {
+  width: 90px;
+  height: 90px;
+  background: #8d6e63;
+  border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+}
+
+/* 標記（✔ ✖） */
+.mark {
+  position: absolute;
+  bottom: 5px;
+  right: 8px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+/* 已完成變暗 */
+.hut.done {
+  opacity: 0.7;
+}
+
+/* 彈窗 */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  width: 320px;
+  margin: 100px auto;
+  border-radius: 10px;
+}
+
+button {
+  margin-top: 10px;
+  padding: 6px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="title">SDGs 性別平權</div>
+<div class="score">答對題數：<span id="score">0</span></div>
+
+<div class="map" id="map"></div>
+
+<!-- 題目 -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div id="question"></div>
+    <div id="options"></div>
+    <button onclick="submitAnswer()">送出</button>
+  </div>
+</div>
+
+<!-- 結果 -->
+<div class="modal" id="resultModal">
+  <div class="modal-content">
+    <div id="resultText"></div>
+    <button onclick="location.reload()" id="retryBtn">重新挑戰</button>
+    <button onclick="location.href='level2.html'" id="nextBtn" style="display:none;">
+      下一關
+    </button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q:"性別平權的核心目標是什麼？", options:["只保障女性","消除性別歧視","只保障男性"], answer:1 },
+  { q:"SDGs第幾項是性別平權？", options:["目標3","目標5","目標10"], answer:1 },
+  { q:"性別平權是否包含男性權益？", options:["是","否"], answer:0 },
+  { q:"性別刻板印象會造成什麼？", options:["公平","限制發展","提升能力"], answer:1 },
+  { q:"同工同酬代表什麼？", options:["公平薪資","性別差別","只給男性高薪"], answer:0 },
+  { q:"教育是否應該性別平等？", options:["是","否"], answer:0 },
+  { q:"性別歧視會影響什麼？", options:["社會公平","娛樂","運動能力"], answer:0 },
+  { q:"性別平權可以促進什麼？", options:["社會進步","歧視","不公平"], answer:0 },
+  { q:"工作機會應該如何分配？", options:["依性別","依能力","依年齡"], answer:1 },
+  { q:"性別平權英文？", options:["Gender Equality","Gender Fight","Gender Rule"], answer:0 }
+];
+
+let current = 0;
+let correct = 0;
+
+const map = document.getElementById("map");
+
+/* 狀態紀錄 */
+const status = Array(questions.length).fill(null); // null / true / false
+
+questions.forEach((_, i) => {
+  const hut = document.createElement("div");
+  hut.className = "hut";
+  hut.innerHTML = "🏠";
+  hut.onclick = () => openQuestion(i, hut);
+  map.appendChild(hut);
+});
+
+function openQuestion(index, hut) {
+  if (status[index] !== null) return; // 已答過不能重做
+
+  current = index;
+
+  document.getElementById("question").innerText = questions[index].q;
+
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+
+  questions[index].options.forEach((opt, i) => {
+    const label = document.createElement("label");
+    label.innerHTML = `
+      <input type="radio" name="opt" value="${i}"> ${opt}
+    `;
+    optionsDiv.appendChild(label);
+    optionsDiv.appendChild(document.createElement("br"));
+  });
+
+  document.getElementById("modal").style.display = "block";
+}
+
+function submitAnswer() {
+  const radios = document.getElementsByName("opt");
+  let selected = null;
+
+  radios.forEach(r => {
+    if (r.checked) selected = parseInt(r.value);
+  });
+
+  if (selected === null) return;
+
+  const hut = document.getElementsByClassName("hut")[current];
+  const mark = document.createElement("div");
+  mark.className = "mark";
+
+  if (selected === questions[current].answer) {
+    correct++;
+    document.getElementById("score").innerText = correct;
+    status[current] = true;
+    mark.innerHTML = "✔";
+  } else {
+    status[current] = false;
+    mark.innerHTML = "✖";
+  }
+
+  hut.appendChild(mark);
+  hut.classList.add("done");
+
+  document.getElementById("modal").style.display = "none";
+
+  checkFinish();
+}
+
+function checkFinish() {
+  const doneCount = status.filter(s => s !== null).length;
+
+  if (doneCount === questions.length) {
+    const result = document.getElementById("resultModal");
+    const text = document.getElementById("resultText");
+
+    result.style.display = "block";
+
+    if (correct < 8) {
+      text.innerHTML = "答對題數：" + correct + "（未達標）";
+      document.getElementById("retryBtn").style.display = "block";
+      document.getElementById("nextBtn").style.display = "none";
+    } else {
+      text.innerHTML = "答對題數：" + correct + "（通過）";
+      document.getElementById("retryBtn").style.display = "none";
+      document.getElementById("nextBtn").style.display = "block";
+    }
+  }
+}
+</script>
+
+</body>
+</html>
